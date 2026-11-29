@@ -103,7 +103,7 @@ import HttpApi from "@/util/api";
 import DateUtil from "@/util/date";
 import {ElMessage, ElMessageBox} from "element-plus";
 import Pagination from "@/util/pagination";
-import PaginationTable from "@/components/PaginationTable";
+import PaginationTable from "@/components/PaginationTable.vue";
 import AdminUserSavePage from "@/views/admin/user/AdminUserSavePage.vue";
 import AdminUserRolePage from "@/views/admin/user/AdminUserRolePage.vue";
 import AdminUserSessionPage from "@/views/admin/user/AdminUserSessionPage.vue";

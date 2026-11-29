@@ -128,7 +128,7 @@ searchMenuList()
 /** 方法定义段 */
 function searchMenuList(){
   const data = {
-    rootResourceGroupCode: process.env.VUE_APP_ROOT_MENU_GROUP,
+    rootResourceGroupCode: import.meta.env.VITE_APP_ROOT_MENU_GROUP,
     code: codeRef.value,
     name: nameRef.value,
     rowType: rowTypeRef.value === '' ? null : rowTypeRef.value,

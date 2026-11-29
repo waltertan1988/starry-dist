@@ -135,7 +135,7 @@ searchFunctionList()
 /** 方法定义段 */
 function searchFunctionList(){
   const data = {
-    rootResourceGroupCode: process.env.VUE_APP_ROOT_FUNCTION_GROUP,
+    rootResourceGroupCode: import.meta.env.VITE_APP_ROOT_FUNCTION_GROUP,
     code: codeRef.value,
     name: nameRef.value,
     rowType: rowTypeRef.value === '' ? null : rowTypeRef.value,
