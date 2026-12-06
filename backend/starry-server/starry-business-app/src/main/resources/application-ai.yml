@@ -7,29 +7,19 @@ spring:
             initialize-schema: never
     openai:
       api-key: "XXX"
-      base-url: "https://api.siliconflow.cn"
+      base-url: "https://api.siliconflow.cn/v1"
       audio:
         transcription:
-          options:
-            model: "TeleAI/TeleSpeechASR"
+          model: "TeleAI/TeleSpeechASR"
         speech:
-          options:
-            model: "fnlp/MOSS-TTSD-v0.5"
-            voice: "fnlp/MOSS-TTSD-v0.5:claire"
-            response-format: mp3
-            speed: 0.75
+          model: "fnlp/MOSS-TTSD-v0.5"
+          voice: "fnlp/MOSS-TTSD-v0.5:claire"
+          response-format: mp3
+          speed: 0.75
       chat:
-        base-url: "https://open.bigmodel.cn/api/paas"
-        completions-path: "/v4/chat/completions"
-        options:
-          # 支持图片识别
-#          model: "glm-4.6v-flash"
-          # 支持工具调用
-          model: "glm-4.7-flash"
-        api-key: "XXX"
+        model: "Qwen/Qwen3.5-4B"
       embedding:
-        options:
-          model: "BAAI/bge-m3"
+        model: "BAAI/bge-m3"
     mcp:
       client:
         type: SYNC
@@ -50,19 +40,9 @@ spring:
 ##        initialize-schema: true
 #        embedding-dimension: 1024
 
-#  datasource:
-#    # 此数据源用于实现jdbc聊天记忆
-#    username: root
-#    password: ''
-#    url: jdbc:mysql://${app.middleware-host}/authorization_server?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf8
-#    hikari:
-#      minimum-idle: 50
-#      maximum-pool-size: 150
-#      connection-test-query: SELECT 1
-
 app:
   ai:
-    vectorstore:
+    vector-store:
       elasticsearch:
         index-name: starry-rag
         similarity: cosine

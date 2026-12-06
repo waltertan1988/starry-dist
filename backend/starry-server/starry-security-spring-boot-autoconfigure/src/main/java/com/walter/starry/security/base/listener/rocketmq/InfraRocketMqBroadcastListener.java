@@ -1,19 +1,19 @@
 package com.walter.starry.security.base.listener.rocketmq;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.walter.starry.common.constant.MqConstant;
 import com.walter.starry.common.util.JsonUtil;
 import com.walter.starry.security.base.common.enums.MessageTopicEnum;
 import com.walter.starry.security.base.common.message.ResourceChangeMessage;
 import com.walter.starry.security.base.common.message.RoleChangeMessage;
 import com.walter.starry.security.base.service.ResourceGroupService;
 import com.walter.starry.security.base.service.RoleService;
-import com.walter.starry.security.base.service.msg.InfraMessageRocketMqService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.common.message.MessageExt;
 import org.apache.rocketmq.spring.annotation.MessageModel;
 import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -25,12 +25,11 @@ import java.util.List;
 @Slf4j
 @Component
 @RocketMQMessageListener(
-    topic = InfraRocketMqBroadcastListener.TOPIC, namespace = "${rocketmq.producer.namespace}",
+    topic = MqConstant.RocketMq.TOPIC_INFRA_BROADCAST, namespace = "${rocketmq.producer.namespace}",
     consumerGroup = "${spring.application.name}", messageModel = MessageModel.BROADCASTING
 )
-@ConditionalOnBean(InfraMessageRocketMqService.class)
+@ConditionalOnProperty(name = MqConstant.RocketMq.CONDITIONAL_ON_PROP)
 public class InfraRocketMqBroadcastListener extends AbstractRocketMqMessageListener {
-    public static final String TOPIC = "INFRA_BROADCAST";
     @Autowired
     private RoleService roleService;
     @Autowired

@@ -39,7 +39,7 @@
                 <el-main id="starryContent" style="margin-left: 5px;">
                     <el-scrollbar>
                         <div style="margin-right: 8px;">
-                          <slot></slot>
+                          <router-view/>
                         </div>
                     </el-scrollbar>
                 </el-main>
@@ -113,7 +113,7 @@
     import { ref } from 'vue'
     import HttpApi from "../util/api";
     import {ElMessage} from "element-plus";
-    import MenuGroup from "./MenuGroup";
+    import MenuGroup from "./MenuGroup.vue";
     import Cookie from "../util/cookie";
     import Principal from "../util/principal";
     import Login from "../util/login";
@@ -124,7 +124,7 @@
 
     const store = useStore()
 
-    const vueAppLoginPageTitleRef = ref(process.env.VUE_APP_LOGIN_PAGE_TITLE)
+    const vueAppLoginPageTitleRef = ref(import.meta.env.VITE_APP_LOGIN_PAGE_TITLE)
 
     // 使用非Ajax方式登录后再重定向到页面时，尝试从查询串中解析nickname并设置到cookie
     const nicknameFromSearchParam = new URLSearchParams(window.location.search).get("nickname")
@@ -181,7 +181,7 @@
      */
     function loadMenuTreeListUsingSessionStorage() {
         if(sessionStorage.getItem(SessionStorage.KEYS.PRINCIPAL.MENU_TREE_NODES) == null){
-            HttpApi.get(`/api/auth/admin/menu/loadForAllUser?rootResourceGroupCode=${process.env.VUE_APP_ROOT_MENU_GROUP}`,
+            HttpApi.get(`/api/auth/admin/menu/loadForAllUser?rootResourceGroupCode=${import.meta.env.VITE_APP_ROOT_MENU_GROUP}`,
                 response => {
                     sessionStorage.setItem(SessionStorage.KEYS.PRINCIPAL.MENU_TREE_NODES, JSON.stringify(response.data.resourceGroupVoList));
                     mountMenuTree(response.data.resourceGroupVoList)
@@ -423,6 +423,5 @@
         height: var(--starry-footer-height);
         text-align: center;
     }
-
 
 </style>

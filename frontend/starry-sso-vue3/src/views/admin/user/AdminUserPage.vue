@@ -1,94 +1,92 @@
 <template>
-  <AdminLayout>
-    <div style="text-align: left; margin: 10px 10px 0 10px">
-      <div class="blank5"></div>
-      <el-row justify="start">
-        <el-col :span="6">
-          <el-text tag="b">账号：</el-text>
-          <el-input name="username" v-model="usernameRef" style="width: 200px;" placeholder="请输入账号" clearable/>
-        </el-col>
-  
-        <el-col :span="6">
-          <el-text tag="b">昵称：</el-text>
-          <el-input name="nickname" v-model="nicknameRef" style="width: 200px;" placeholder="请输入昵称" clearable/>
-        </el-col>
-
-        <el-col :span="4">
-          <el-text tag="b">启用：</el-text>
-          <el-select v-model="enabledRef" style="width: 100px;" placeholder="请选择">
-            <el-option v-for="item in [{value: '', label: '全部'}, {value: true, label: '是'}, {value: false, label: '否'}]"
-                       :key="item.value" :label="item.label" :value="item.value"/>
-          </el-select>
-        </el-col>
-      </el-row>
-
-      <div class="blank5"></div>
-      <el-row justify="start">
-        <el-col :span="12">
-          <el-text tag="b">创建时间：</el-text>
-          <el-date-picker type="datetime" v-model="createTimeBeginRef" placeholder="开始时间" format="YYYY-MM-DD HH:mm:ss" clearable
-                          :disabled-date="d => d.getTime() > Date.now()"/>
-          <el-date-picker type="datetime" v-model="createTimeEndRef" placeholder="结束时间" format="YYYY-MM-DD HH:mm:ss" clearable
-                          :disabled-date="d => d.getTime() > Date.now()"/>
-        </el-col>
-
-        <el-col :span="2">
-          <el-button type="primary" :icon="Search" @click="searchUserList">查询</el-button>
-        </el-col>
-      </el-row>
-    </div>
-    <div class="blank10"></div>
+  <div style="text-align: left; margin: 10px 10px 0 10px">
+    <div class="blank5"></div>
     <el-row justify="start">
-      <el-col :span="2">
-        <el-button type="success" :icon="Plus" plain bg @click="openOpDialog('create')">新增</el-button>
+      <el-col :span="6">
+        <el-text tag="b">账号：</el-text>
+        <el-input name="username" v-model="usernameRef" style="width: 200px;" placeholder="请输入账号" clearable/>
       </el-col>
 
-      <el-col :span="2">
-        <el-button type="danger" :icon="Delete" plain bg @click="deleteUser(selectedRowDataListRef)"
-                   :disabled="selectedRowDataListRef.length === 0">删除</el-button>
+      <el-col :span="6">
+        <el-text tag="b">昵称：</el-text>
+        <el-input name="nickname" v-model="nicknameRef" style="width: 200px;" placeholder="请输入昵称" clearable/>
+      </el-col>
+
+      <el-col :span="4">
+        <el-text tag="b">启用：</el-text>
+        <el-select v-model="enabledRef" style="width: 100px;" placeholder="请选择">
+          <el-option v-for="item in [{value: '', label: '全部'}, {value: true, label: '是'}, {value: false, label: '否'}]"
+                      :key="item.value" :label="item.label" :value="item.value"/>
+        </el-select>
       </el-col>
     </el-row>
 
-    <div class="blank10"></div>
+    <div class="blank5"></div>
+    <el-row justify="start">
+      <el-col :span="12">
+        <el-text tag="b">创建时间：</el-text>
+        <el-date-picker type="datetime" v-model="createTimeBeginRef" placeholder="开始时间" format="YYYY-MM-DD HH:mm:ss" clearable
+                        :disabled-date="d => d.getTime() > Date.now()"/>
+        <el-date-picker type="datetime" v-model="createTimeEndRef" placeholder="结束时间" format="YYYY-MM-DD HH:mm:ss" clearable
+                        :disabled-date="d => d.getTime() > Date.now()"/>
+      </el-col>
 
-    <div>
-      <!-- 通过给组件绑定并更新:key属性值，可实现触发重新渲染组件（包括执行相应的生命周期函数，计算属性，watch等） -->
-      <PaginationTable ref="userPaginationTableRef" :page="userDataPageRef" :key="userDataPageRef.componentKey" :loading="userDataLoadingRef"
-                       :doSearch="searchUserList" :on-selection-change="onTableSelectionChange">
-        <el-table-column type="selection" width="40" fixed/>
-        <el-table-column prop="id" label="ID" width="80" fixed/>
-        <el-table-column prop="username" label="账号" fixed/>
-        <el-table-column prop="nickname" label="昵称" width="180" fixed/>
-        <el-table-column prop="enabled" label="启用" width="60" :formatter="(row, column, cellValue) => cellValue ? '是':'否'"/>
-        <el-table-column prop="accountExpired" label="已过期" width="70" :formatter="(row, column, cellValue) => cellValue ? '是':'否'"/>
-        <el-table-column prop="accountLocked" label="已锁定" width="70" :formatter="(row, column, cellValue) => cellValue ? '是':'否'"/>
-        <el-table-column prop="credentialsExpired" label="密码过期" width="85" :formatter="(row, column, cellValue) => cellValue ? '是':'否'"/>
-        <el-table-column prop="expiredSessionsCleanTime" label="清理失效会话集时间" width="160" :formatter="(row, column, cellValue) => DateUtil.dateToString(cellValue)"/>
-        <el-table-column prop="createTime" label="创建时间" width="160" :formatter="(row, column, cellValue) => DateUtil.dateToString(cellValue)"/>
-        <el-table-column prop="updateTime" label="修改时间" width="160" :formatter="(row, column, cellValue) => DateUtil.dateToString(cellValue)"/>
-        <el-table-column label="操作" width="80" fixed="right">
-          <template v-slot="scope"><!--定义作用域插槽scope，用于访问子组件的数据属性-->
-            <el-dropdown>
-              <span class="el-dropdown-link">
-                更多
-                <el-icon class="el-icon--right">
-                  <MoreFilled />
-                </el-icon>
-              </span>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item :icon="Edit" @click="openOpDialog('update', scope.row)">修改</el-dropdown-item>
-                  <el-dropdown-item :icon="UserFilled" @click="openOpDialog('role', scope.row)">分配角色</el-dropdown-item>
-                  <el-dropdown-item :icon="Connection" @click="openOpDialog('oidc', scope.row)">OIDC配置</el-dropdown-item>
-                  <el-dropdown-item :icon="Remove" @click="openOpDialog('removeSession', scope.row)">踢出会话</el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
-          </template>
-        </el-table-column>
-      </PaginationTable>
-    </div>
-  </AdminLayout>
+      <el-col :span="2">
+        <el-button type="primary" :icon="Search" @click="searchUserList">查询</el-button>
+      </el-col>
+    </el-row>
+  </div>
+  <div class="blank10"></div>
+  <el-row justify="start">
+    <el-col :span="2">
+      <el-button type="success" :icon="Plus" plain bg @click="openOpDialog('create')">新增</el-button>
+    </el-col>
+
+    <el-col :span="2">
+      <el-button type="danger" :icon="Delete" plain bg @click="deleteUser(selectedRowDataListRef)"
+                  :disabled="selectedRowDataListRef.length === 0">删除</el-button>
+    </el-col>
+  </el-row>
+
+  <div class="blank10"></div>
+
+  <div>
+    <!-- 通过给组件绑定并更新:key属性值，可实现触发重新渲染组件（包括执行相应的生命周期函数，计算属性，watch等） -->
+    <PaginationTable ref="userPaginationTableRef" :page="userDataPageRef" :key="userDataPageRef.componentKey" :loading="userDataLoadingRef"
+                      :doSearch="searchUserList" :on-selection-change="onTableSelectionChange">
+      <el-table-column type="selection" width="40" fixed/>
+      <el-table-column prop="id" label="ID" width="80" fixed/>
+      <el-table-column prop="username" label="账号" fixed/>
+      <el-table-column prop="nickname" label="昵称" width="180" fixed/>
+      <el-table-column prop="enabled" label="启用" width="60" :formatter="(row, column, cellValue) => cellValue ? '是':'否'"/>
+      <el-table-column prop="accountExpired" label="已过期" width="70" :formatter="(row, column, cellValue) => cellValue ? '是':'否'"/>
+      <el-table-column prop="accountLocked" label="已锁定" width="70" :formatter="(row, column, cellValue) => cellValue ? '是':'否'"/>
+      <el-table-column prop="credentialsExpired" label="密码过期" width="85" :formatter="(row, column, cellValue) => cellValue ? '是':'否'"/>
+      <el-table-column prop="expiredSessionsCleanTime" label="清理失效会话集时间" width="160" :formatter="(row, column, cellValue) => DateUtil.dateToString(cellValue)"/>
+      <el-table-column prop="createTime" label="创建时间" width="160" :formatter="(row, column, cellValue) => DateUtil.dateToString(cellValue)"/>
+      <el-table-column prop="updateTime" label="修改时间" width="160" :formatter="(row, column, cellValue) => DateUtil.dateToString(cellValue)"/>
+      <el-table-column label="操作" width="80" fixed="right">
+        <template v-slot="scope"><!--定义作用域插槽scope，用于访问子组件的数据属性-->
+          <el-dropdown>
+            <span class="el-dropdown-link">
+              更多
+              <el-icon class="el-icon--right">
+                <MoreFilled />
+              </el-icon>
+            </span>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item :icon="Edit" @click="openOpDialog('update', scope.row)">修改</el-dropdown-item>
+                <el-dropdown-item :icon="UserFilled" @click="openOpDialog('role', scope.row)">分配角色</el-dropdown-item>
+                <el-dropdown-item :icon="Connection" @click="openOpDialog('oidc', scope.row)">OIDC配置</el-dropdown-item>
+                <el-dropdown-item :icon="Remove" @click="openOpDialog('removeSession', scope.row)">踢出会话</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+        </template>
+      </el-table-column>
+    </PaginationTable>
+  </div>
 
   <!-- 操作对话框 -->
   <el-dialog v-model="opDialogAttrRef.visible" :title="opDialogAttrRef.title" :width="opDialogAttrRef.width"
@@ -105,8 +103,7 @@ import HttpApi from "@/util/api";
 import DateUtil from "@/util/date";
 import {ElMessage, ElMessageBox} from "element-plus";
 import Pagination from "@/util/pagination";
-import AdminLayout from "@/components/AdminLayout";
-import PaginationTable from "@/components/PaginationTable";
+import PaginationTable from "@/components/PaginationTable.vue";
 import AdminUserSavePage from "@/views/admin/user/AdminUserSavePage.vue";
 import AdminUserRolePage from "@/views/admin/user/AdminUserRolePage.vue";
 import AdminUserSessionPage from "@/views/admin/user/AdminUserSessionPage.vue";

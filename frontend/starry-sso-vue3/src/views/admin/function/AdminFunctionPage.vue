@@ -1,93 +1,91 @@
 <template>
-  <AdminLayout>
-    <div style="text-align: left; margin: 10px 10px 0 10px">
-      <div class="blank5"></div>
-      <el-row justify="start">
-        <el-col :span="7">
-          <el-text tag="b">功能行名称：</el-text>
-          <el-input v-model="nameRef" style="width: 200px;" placeholder="请输入功能行名称" clearable/>
-        </el-col>
-
-        <el-col :span="7">
-          <el-text tag="b">功能行编码：</el-text>
-          <el-input v-model="codeRef" style="width: 200px;" placeholder="请输入功能行编码" clearable/>
-        </el-col>
-
-        <el-col :span="4">
-          <el-text tag="b">类型：</el-text>
-          <el-select v-model="rowTypeRef" style="width: 100px;" placeholder="请选择">
-            <el-option v-for="item in [{value: '', label: '全部'}, {value: 0, label: '功能项'}, {value: 1, label: '功能组'}]"
-                       :key="item.value" :label="item.label" :value="item.value"/>
-          </el-select>
-        </el-col>
-
-        <el-col :span="4" :push="1">
-          <el-button type="primary" :icon="Search" @click="searchFunctionList">查询</el-button>
-        </el-col>
-      </el-row>
-    </div>
-
-    <div class="blank10"></div>
+  <div style="text-align: left; margin: 10px 10px 0 10px">
+    <div class="blank5"></div>
     <el-row justify="start">
-      <el-col :span="3">
-        <el-button type="success" :icon="FolderAdd" :disabled="selectedRowRef == null || selectedRowRef.rowType === 0" plain bg @click="openOpDialog('createGroup')">添加功能组</el-button>
+      <el-col :span="7">
+        <el-text tag="b">功能行名称：</el-text>
+        <el-input v-model="nameRef" style="width: 200px;" placeholder="请输入功能行名称" clearable/>
       </el-col>
-      <el-col :span="3">
-        <el-button type="primary" :icon="Plus" :disabled="selectedRowRef == null || selectedRowRef.rowType === 0" plain bg @click="openOpDialog('createItem')">添加功能项</el-button>
+
+      <el-col :span="7">
+        <el-text tag="b">功能行编码：</el-text>
+        <el-input v-model="codeRef" style="width: 200px;" placeholder="请输入功能行编码" clearable/>
       </el-col>
-      <el-col :span="3">
-        <el-button type="info" :icon="Sort" :disabled="selectedRowRef == null || selectedRowRef.rowType === 0" plain bg @click="toggleSubTreeExpansion()">展开/折叠</el-button>
+
+      <el-col :span="4">
+        <el-text tag="b">类型：</el-text>
+        <el-select v-model="rowTypeRef" style="width: 100px;" placeholder="请选择">
+          <el-option v-for="item in [{value: '', label: '全部'}, {value: 0, label: '功能项'}, {value: 1, label: '功能组'}]"
+                      :key="item.value" :label="item.label" :value="item.value"/>
+        </el-select>
+      </el-col>
+
+      <el-col :span="4" :push="1">
+        <el-button type="primary" :icon="Search" @click="searchFunctionList">查询</el-button>
       </el-col>
     </el-row>
+  </div>
 
-    <div class="blank10"></div>
-    <div>
-      <el-table ref="tableRef" :data="functionDataListRef" :row-key="getTableRowKey" :tree-props="{children: 'resourceGroupVoList'}"
-                border highlight-current-row v-loading="functionDataLoadingRef" @row-click="onRowClick">
-        <el-table-column label="功能行名称" fixed>
-          <template #default="scope">
-            <el-icon :size="15" v-if="scope.row.config && scope.row.config.icon" style="margin-right: 5px;">
-              <component :is="scope.row.config.icon"></component>
-            </el-icon>
-            <span>{{scope.row.name}}</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="code" label="功能行编码" width="250" fixed/>
-        <el-table-column prop="seq" label="顺序" width="65"/>
-        <el-table-column prop="rowType" label="请求方法" :formatter="(row, column, cellValue) => cellValue === 1 ? null : row.httpMethodList.join(', ')" width="200"/>
-        <el-table-column prop="rowType" label="路径模式" :formatter="(row, column, cellValue) => cellValue === 1 ? null : row.pattern" width="250"/>
-        <el-table-column prop="createTime" label="创建时间" :formatter="(row, column, cellValue) => DateUtil.dateToString(cellValue)" width="160"/>
-        <el-table-column prop="updateTime" label="修改时间" :formatter="(row, column, cellValue) => DateUtil.dateToString(cellValue)" width="160"/>
-        <el-table-column label="操作" width="75" fixed="right">
-          <template v-slot="scope"><!--定义作用域插槽scope，用于访问子组件的数据属性-->
-            <el-dropdown v-if="!scope.row.systemAuthority">
-                <span class="el-dropdown-link">
-                  更多
-                  <el-icon class="el-icon--right">
-                    <MoreFilled />
-                  </el-icon>
-                </span>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <template v-if="scope.row.rowType === 1">
-                    <el-dropdown-item :icon="Edit" @click="openOpDialog('updateGroup', scope.row)">编辑</el-dropdown-item>
-                    <el-dropdown-item :icon="Scissor" @click="moveSubTree(scope.row)">移动</el-dropdown-item>
-                    <el-dropdown-item :icon="Delete" @click="deleteSubTree(scope.row)">删除</el-dropdown-item>
-                  </template>
-                  <template v-else>
-                    <el-dropdown-item :icon="Edit" @click="openOpDialog('updateItem', scope.row)">编辑</el-dropdown-item>
-                    <el-dropdown-item :icon="Key" @click="openOpDialog('setAuthority', scope.row)">设置权限</el-dropdown-item>
-                    <el-dropdown-item :icon="Scissor" @click="moveSubTree(scope.row)">移动</el-dropdown-item>
-                    <el-dropdown-item :icon="Delete" @click="deleteSubTree(scope.row)">删除</el-dropdown-item>
-                  </template>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
-          </template>
-        </el-table-column>
-      </el-table>
-    </div>
-  </AdminLayout>
+  <div class="blank10"></div>
+  <el-row justify="start">
+    <el-col :span="3">
+      <el-button type="success" :icon="FolderAdd" :disabled="selectedRowRef == null || selectedRowRef.rowType === 0" plain bg @click="openOpDialog('createGroup')">添加功能组</el-button>
+    </el-col>
+    <el-col :span="3">
+      <el-button type="primary" :icon="Plus" :disabled="selectedRowRef == null || selectedRowRef.rowType === 0" plain bg @click="openOpDialog('createItem')">添加功能项</el-button>
+    </el-col>
+    <el-col :span="3">
+      <el-button type="info" :icon="Sort" :disabled="selectedRowRef == null || selectedRowRef.rowType === 0" plain bg @click="toggleSubTreeExpansion()">展开/折叠</el-button>
+    </el-col>
+  </el-row>
+
+  <div class="blank10"></div>
+  <div>
+    <el-table ref="tableRef" :data="functionDataListRef" :row-key="getTableRowKey" :tree-props="{children: 'resourceGroupVoList'}"
+              border highlight-current-row v-loading="functionDataLoadingRef" @row-click="onRowClick">
+      <el-table-column label="功能行名称" fixed>
+        <template #default="scope">
+          <el-icon :size="15" v-if="scope.row.config && scope.row.config.icon" style="margin-right: 5px;">
+            <component :is="scope.row.config.icon"></component>
+          </el-icon>
+          <span>{{scope.row.name}}</span>
+        </template>
+      </el-table-column>
+      <el-table-column prop="code" label="功能行编码" width="250" fixed/>
+      <el-table-column prop="seq" label="顺序" width="65"/>
+      <el-table-column prop="rowType" label="请求方法" :formatter="(row, column, cellValue) => cellValue === 1 ? null : row.httpMethodList.join(', ')" width="200"/>
+      <el-table-column prop="rowType" label="路径模式" :formatter="(row, column, cellValue) => cellValue === 1 ? null : row.pattern" width="250"/>
+      <el-table-column prop="createTime" label="创建时间" :formatter="(row, column, cellValue) => DateUtil.dateToString(cellValue)" width="160"/>
+      <el-table-column prop="updateTime" label="修改时间" :formatter="(row, column, cellValue) => DateUtil.dateToString(cellValue)" width="160"/>
+      <el-table-column label="操作" width="75" fixed="right">
+        <template v-slot="scope"><!--定义作用域插槽scope，用于访问子组件的数据属性-->
+          <el-dropdown v-if="!scope.row.systemAuthority">
+              <span class="el-dropdown-link">
+                更多
+                <el-icon class="el-icon--right">
+                  <MoreFilled />
+                </el-icon>
+              </span>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <template v-if="scope.row.rowType === 1">
+                  <el-dropdown-item :icon="Edit" @click="openOpDialog('updateGroup', scope.row)">编辑</el-dropdown-item>
+                  <el-dropdown-item :icon="Scissor" @click="moveSubTree(scope.row)">移动</el-dropdown-item>
+                  <el-dropdown-item :icon="Delete" @click="deleteSubTree(scope.row)">删除</el-dropdown-item>
+                </template>
+                <template v-else>
+                  <el-dropdown-item :icon="Edit" @click="openOpDialog('updateItem', scope.row)">编辑</el-dropdown-item>
+                  <el-dropdown-item :icon="Key" @click="openOpDialog('setAuthority', scope.row)">设置权限</el-dropdown-item>
+                  <el-dropdown-item :icon="Scissor" @click="moveSubTree(scope.row)">移动</el-dropdown-item>
+                  <el-dropdown-item :icon="Delete" @click="deleteSubTree(scope.row)">删除</el-dropdown-item>
+                </template>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+        </template>
+      </el-table-column>
+    </el-table>
+  </div>
 
   <!-- 操作对话框 -->
   <el-dialog v-model="opDialogAttrRef.visible" :title="opDialogAttrRef.title" :width="opDialogAttrRef.width"
@@ -100,7 +98,6 @@
 <script setup>
 import {ref, shallowRef} from "vue";
 import {Delete, Edit, FolderAdd, Key, MoreFilled, Plus, Scissor, Search, Sort} from "@element-plus/icons-vue";
-import AdminLayout from "@/components/AdminLayout";
 import AdminFunctionGroupSavePage from "@/views/admin/function/AdminFunctionGroupSavePage.vue";
 import AdminFunctionItemSavePage from "@/views/admin/function/AdminFunctionItemSavePage.vue";
 import AdminFunctionSetAuthorityPage from "@/views/admin/function/AdminFunctionSetAuthorityPage.vue";
@@ -138,7 +135,7 @@ searchFunctionList()
 /** 方法定义段 */
 function searchFunctionList(){
   const data = {
-    rootResourceGroupCode: process.env.VUE_APP_ROOT_FUNCTION_GROUP,
+    rootResourceGroupCode: import.meta.env.VITE_APP_ROOT_FUNCTION_GROUP,
     code: codeRef.value,
     name: nameRef.value,
     rowType: rowTypeRef.value === '' ? null : rowTypeRef.value,

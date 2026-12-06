@@ -3,14 +3,14 @@
 
 ## 1. 中间件说明
 ### 1.1 必须中间件
-* JDK-21
+* JDK-21或以上版本（推荐25）, SpringBoot-4.0.7, SpringAI-2.0
 * MySql-8.0.45
 * Redis-8.2.7 (含redis-server、redis-sentinel)
+* ElasticStack(v9.2.8，主要是ElasticSearch（安装IK分词器插件）、Kibana)
 ### 1.2 可选中间件
 * Docker Compose（建议本地开发时使用）
 * MySQL MHA(v0.58-2)
-* MQ（RocketMQ-5.3.4或Pulsar-3.2.1）
-* ElasticStack(v8.19.15，主要是ElasticSearch（安装IK分词器插件）、Kibana)
+* MQ（Kafka-4.3.1、RocketMQ-5.3.4或Pulsar-3.2.1）
 * Ollama(v0.24.0)
 * RedisInsight(v3.6.0)
 
@@ -85,6 +85,16 @@ sudo mkdir -p ./data/redis/cluster/node3/conf ./data/redis/cluster/node3/data
 sudo mkdir -p ./data/redis/cluster/node4/conf ./data/redis/cluster/node4/data
 sudo mkdir -p ./data/redis/cluster/node5/conf ./data/redis/cluster/node5/data
 sudo mkdir -p ./data/redis/cluster/node6/conf ./data/redis/cluster/node6/data
+# Kafka相关目录
+# Kafka本地单实例部署模式
+sudo mkdir -p ./data/kafka/singlenode/config ./data/kafka/singlenode/kraft-combined-logs
+# Kafka KRaft isolate部署模式
+sudo mkdir -p ./data/kafka/cluster-isolated/controller1/config ./data/kafka/cluster-isolated/controller1/kraft-controller-logs
+sudo mkdir -p ./data/kafka/cluster-isolated/controller2/config ./data/kafka/cluster-isolated/controller2/kraft-controller-logs
+sudo mkdir -p ./data/kafka/cluster-isolated/controller3/config ./data/kafka/cluster-isolated/controller3/kraft-controller-logs
+sudo mkdir -p ./data/kafka/cluster-isolated/broker1/config ./data/kafka/cluster-isolated/broker1/kraft-broker-logs
+sudo mkdir -p ./data/kafka/cluster-isolated/broker2/config ./data/kafka/cluster-isolated/broker2/kraft-broker-logs
+sudo mkdir -p ./data/kafka/cluster-isolated/broker3/config ./data/kafka/cluster-isolated/broker3/kraft-broker-logs
 # RocketMQ相关目录
 # RocketMQ本地单实例部署模式
 sudo mkdir -p ./data/rocketmq/local/namesrv/logs
@@ -109,10 +119,14 @@ sudo mkdir -p ./data/etcd ./data/milvus
 sudo mkdir -p ./data/apm/grafana
 # Ollama相关目录
 sudo mkdir -p ./data/ollama
+
 # 开放文件和目录的权限
 sudo chmod 777 -R ./data
+# MySql配置文件的权限不能a+w，否则mysql在启动时会忽略该文件
+sudo chmod 644 ./data/mysql/master/conf.d/config-file.cnf ./data/mysql/slave1/conf.d/config-file.cnf ./data/mysql/slave2/conf.d/config-file.cnf
+
 # this step might not be necessary on other than Linux platforms
-sudo chown 10000 -R ./data
+# sudo chown 10000 -R ./data
 ```
 
 ### 3.2 配置中间件
@@ -123,8 +137,8 @@ sudo chown 10000 -R ./data
 关于Redis的多种HA部署方式，请参看：[这里](https://github.com/waltertan1988/starry-dist/blob/main/backend/starry-server/deployment/docs/redis/README.md)
 
 #### 3.2.3 消息队列配置
-##### 3.2.3.1 如果消息队列采用Redis，还需要修改以下部署配置
-* application.yml:
+##### 3.2.3.1 如果消息队列采用Redis，还需要打开以下配置
+在redis配置文件`application-redis.yml`启用redis消息功能：
 ```yaml
 app:
   message:
@@ -134,30 +148,44 @@ app:
       namespace: ${spring.application.name}
 ```
 
-##### 3.2.3.2 如果消息队列采用RocketMQ，还需要修改以下部署配置
-在`application-security.yml`配置:
+##### 3.2.3.2 如果消息队列采用RocketMQ，还需要修改以下配置
+在`application.yml`里引入`application-rocketmq.yml`:
 ```yaml
-rocketmq:
-  name-server: ${app.middleware-host}:9876
-  producer:
-    group: ${spring.application.name}
-    namespace: ${spring.application.name}
+spring:
+  config:
+    import:
+      - classpath:application-rocketmq.yml
 ```
-
 > * RocketMQ的部署方式说明，参见[官网](https://rocketmq.apache.org/zh/docs/)和[中文社区](https://rocketmq-learning.com/)。  
 > * 配置示例：  
 >（1）单机模式，参考[这里](https://github.com/waltertan1988/starry-dist/blob/main/backend/starry-server/deployment/middleware/compose-rocketmq-local.yml)  
 >（2）NameServer内嵌Controller的高可用模式，参考[这里](https://github.com/waltertan1988/starry-dist/blob/main/backend/starry-server/deployment/middleware/compose-rocketmq-controller.yml)  
 
-##### 3.2.3.3 如果消息队列采用Pulsar，还需要修改以下部署配置
-* compose-pulsar.yml
+##### 3.2.3.3 如果消息队列采用Pulsar，还需要修改以下部署配置及应用配置
+在docker compose部署文件`compose-pulsar.yml`中修改以下值：
 ```yaml
 services: 
   broker: 
     environment: 
       - advertisedListeners=external:pulsar://192.168.100.42:6650
 ```
-> 注：如果要使用Pulsar作为本应用的基础MQ中间件，则需在application.yml设置app.message.pulsar.base-reg.tenant和app.message.pulsar.base-reg.namespace
+在应用配置文件`application.yml`里引入`application-pulsar.yml`:
+```yaml
+spring:
+  config:
+    import:
+      - classpath:application-pulsar.yml
+```
+
+##### 3.2.3.4 如果消息队列采用Kafka，还需要修改以下配置
+在`application.yml`里引入`application-kafka.yml`:
+```yaml
+spring:
+  config:
+    import:
+      - classpath:application-kafka.yml
+```
+> 注：kafka支持单节点部署模式和KRaft-isolated高可用部署模式，具体配置可分别参看`compose-kafka-singlenode.yml`和`compose-kafka-cluster-isolated.yml`
 
 ### 3.3 启动中间件服务
 参考：
@@ -404,18 +432,20 @@ CREATE TABLE oauth2_authorized_client (
 ```mysql
 CREATE TABLE `SPRING_AI_CHAT_MEMORY` (
    `id` bigint NOT NULL AUTO_INCREMENT COMMENT '物理主键',
-   `conversation_id` bigint NOT NULL COMMENT '对话ID',
+   `conversation_id` VARCHAR(36) NOT NULL COMMENT '对话ID',
    `content` text NOT NULL COMMENT '消息内容',
-   `type` varchar(255) NOT NULL COMMENT '消息类型',
+   `type` ENUM('USER', 'ASSISTANT', 'SYSTEM', 'TOOL') NOT NULL COMMENT '消息类型',
    `timestamp` timestamp(3) NOT NULL COMMENT '消息的系统时间戳',
+   `sequence_id` BIGINT NOT NULL COMMENT '消息的顺序',
    PRIMARY KEY (`id`),
-   KEY `idx_conversationId` (`conversation_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='LLM聊天记忆表';
+   INDEX `SPRING_AI_CHAT_MEMORY_CONVERSATION_ID_TIMESTAMP_IDX` (`conversation_id`, `timestamp`),
+   INDEX `SPRING_AI_CHAT_MEMORY_CONVERSATION_ID_SEQUENCE_ID_IDX` (`conversation_id`, `sequence_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='SpringAI内置的LLM聊天记忆表';
 
 CREATE TABLE `user_ai_conversation` (
    `id` bigint NOT NULL AUTO_INCREMENT COMMENT '物理主键',
    `username` varchar(128) NOT NULL COMMENT '用户账号',
-   `conversation_id` bigint NOT NULL COMMENT '对话ID',
+   `conversation_id` VARCHAR(36) NOT NULL COMMENT '对话ID',
    `create_time` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
    `update_time` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
    PRIMARY KEY (`id`),
@@ -723,7 +753,7 @@ java --add-opens java.base/sun.net=ALL-UNNAMED -jar starry-business-app.jar
 # 启动单点登录服务进程（授权服务器），如果业务应用需要单点登录时必须启动此进程
 java --add-opens java.base/sun.net=ALL-UNNAMED -jar starry-authorization-server-app.jar
 ```
-
+若使用JDK-21，在测试阶段建议加入`-Djdk.tracePinnedThreads=full`检测虚拟线程钉住在平台线程上（JDK-24+后已进行一定的修复）。
 
 ## 6. 其他
 ### 6.1 关于OAuth2的授权登录流程

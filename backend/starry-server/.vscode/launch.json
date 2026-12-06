@@ -1,0 +1,32 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "BusinessApplication",
+            "request": "launch",
+            "mainClass": "com.walter.starry.business.app.BusinessApplication",
+            "vmArgs": "--add-opens java.base/sun.net=ALL-UNNAMED",
+            "projectName": "starry-server",
+            "console": "internalConsole"
+        },
+        {
+            "type": "java",
+            "name": "AuthorizationServerApplication",
+            "request": "launch",
+            "mainClass": "com.walter.starry.authorization.server.app.AuthorizationServerApplication",
+            "vmArgs": "--add-opens java.base/sun.net=ALL-UNNAMED",
+            "projectName": "starry-server",
+            "console": "internalConsole"
+        },
+        {
+            "type": "java",
+            "name": "McpServerApplication",
+            "request": "launch",
+            "mainClass": "com.walter.starry.ai.mcp.server.McpServerApplication",
+            "vmArgs": "--add-opens java.base/sun.net=ALL-UNNAMED",
+            "projectName": "starry-server",
+            "console": "internalConsole"
+        }
+    ]
+}
