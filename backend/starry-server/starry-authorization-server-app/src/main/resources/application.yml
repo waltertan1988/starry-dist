@@ -15,6 +15,7 @@ spring:
       - classpath:application-security.yml
       - classpath:application-ds.yml
       - classpath:application-redis.yml
+      - classpath:application-redisson.yml
       - classpath:application-kafka.yml
 #      - classpath:application-rocketmq.yml
 #      - classpath:application-pulsar.yml

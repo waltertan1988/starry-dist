@@ -1,0 +1,86 @@
+spring:
+  redis:
+    redisson:
+      # 使用Redisson原生的配置文件
+#      file: classpath:redisson.yml
+
+      config: |
+        threads: 16
+        nettyThreads: 32
+        codec: !<org.redisson.codec.JsonJacksonCodec> {}
+        transportMode: "NIO"
+        
+        # 单机模式
+        singleServerConfig:
+          idleConnectionTimeout: 10000
+          connectTimeout: 10000
+          timeout: 3000
+          retryAttempts: 3
+          retryInterval: 1500
+          password: "123456"
+          subscriptionsPerConnection: 5
+          clientName: null
+          address: "redis://${app.middleware-host}:6379"
+          subscriptionConnectionMinimumIdleSize: 1
+          subscriptionConnectionPoolSize: 50
+          connectionMinimumIdleSize: 24
+          connectionPoolSize: 64
+          database: 0
+          dnsMonitoringInterval: 5000
+
+        # Sentinel模式
+#        sentinelServersConfig:
+#          idleConnectionTimeout: 10000
+#          connectTimeout: 10000
+#          timeout: 3000
+#          retryAttempts: 3
+#          retryInterval: 1500
+#          password: "123456"
+#          subscriptionsPerConnection: 5
+#          clientName: null
+#          loadBalancer: !<org.redisson.connection.balancer.RoundRobinLoadBalancer> {}
+#          subscriptionConnectionMinimumIdleSize: 1
+#          subscriptionConnectionPoolSize: 50
+#          slaveConnectionMinimumIdleSize: 24
+#          slaveConnectionPoolSize: 64
+#          masterConnectionMinimumIdleSize: 24
+#          masterConnectionPoolSize: 64
+#          # readMode‌：SLAVE-表示读写分离，MASTER-表示只从主节点读取，MASTER_SLAVE-表示主从节点都可读取
+#          readMode: "MASTER"
+#          sentinelAddresses:
+#            - "redis://${app.middleware-host}:26379"
+#            - "redis://${app.middleware-host}:26380"
+#            - "redis://${app.middleware-host}:26381"
+#          masterName: "mymaster"
+#          database: 0
+        
+        # Cluster模式
+#        clusterServersConfig:
+#          idleConnectionTimeout: 10000
+#          connectTimeout: 10000
+#          timeout: 10000
+#          retryAttempts: 3
+#          retryInterval: 1500
+#          password: "123456"
+#          failedSlaveReconnectionInterval: 3000
+#          failedSlaveNodeDetector: !<org.redisson.client.FailedConnectionDetector> {}
+#          subscriptionsPerConnection: 5
+#          clientName: null
+#          loadBalancer: !<org.redisson.connection.balancer.RoundRobinLoadBalancer> {}
+#          subscriptionConnectionMinimumIdleSize: 1
+#          subscriptionConnectionPoolSize: 50
+#          slaveConnectionMinimumIdleSize: 24
+#          slaveConnectionPoolSize: 64
+#          masterConnectionMinimumIdleSize: 24
+#          masterConnectionPoolSize: 64
+#          readMode: "MASTER"
+#          subscriptionMode: "MASTER"
+#          nodeAddresses:
+#            - "redis://${app.middleware-host}:6379"
+#            - "redis://${app.middleware-host}:6380"
+#            - "redis://${app.middleware-host}:6381"
+#            - "redis://${app.middleware-host}:6382"
+#            - "redis://${app.middleware-host}:6383"
+#            - "redis://${app.middleware-host}:6384"
+#          scanInterval: 1000
+#          pingConnectionInterval: 30000
