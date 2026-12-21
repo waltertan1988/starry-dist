@@ -3,7 +3,7 @@
 
 ## 1. 中间件说明
 ### 1.1 必须中间件
-* JDK-21或以上版本（推荐25）, SpringBoot-4.0.7, SpringAI-2.0
+* JDK-21或以上版本（推荐25）, SpringBoot-4.2.x, SpringAI-2.1.x
 * MySql-8.0.45
 * Redis-8.2.7 (含redis-server、redis-sentinel)
 * ElasticStack(v9.2.8，主要是ElasticSearch（安装IK分词器插件）、Kibana)
