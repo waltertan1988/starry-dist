@@ -440,7 +440,45 @@ CREATE TABLE `SPRING_AI_CHAT_MEMORY` (
    PRIMARY KEY (`id`),
    INDEX `SPRING_AI_CHAT_MEMORY_CONVERSATION_ID_TIMESTAMP_IDX` (`conversation_id`, `timestamp`),
    INDEX `SPRING_AI_CHAT_MEMORY_CONVERSATION_ID_SEQUENCE_ID_IDX` (`conversation_id`, `sequence_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='SpringAI内置的LLM聊天记忆表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='SpringAI（version<=2.0）内置的LLM聊天记忆表';
+
+# AI_SESSION、AI_SESSION_EVENT、AI_SESSION_INDEX的建表语句，参考SpringAI内置的脚本：schema-mysql.sql
+CREATE TABLE `AI_SESSION` (
+    `id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+    `created_at` datetime(6) NOT NULL,
+    `expires_at` datetime(6) DEFAULT NULL,
+    `metadata` longtext NOT NULL,
+    `event_version` bigint NOT NULL DEFAULT '0',
+    PRIMARY KEY (`id`),
+    KEY `idx_ai_session_expires_at` (`expires_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='SpringAI（version>=2.1）内置的聊天会话表';
+
+CREATE TABLE `AI_SESSION_EVENT` (
+    `seq` bigint NOT NULL AUTO_INCREMENT,
+    `id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+    `session_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+    `timestamp` datetime(6) NOT NULL,
+    `event_type` varchar(64) NOT NULL DEFAULT 'MESSAGE',
+    `message_type` varchar(20) DEFAULT NULL,
+    `message_content` longtext,
+    `payload` longtext NOT NULL,
+    `synthetic` tinyint(1) NOT NULL DEFAULT '0',
+    `metadata` longtext NOT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_ai_session_event_seq` (`seq`),
+    KEY `idx_ai_session_event_session_seq` (`session_id`,`seq`),
+    KEY `idx_ai_session_event_session_type_seq` (`session_id`,`event_type`,`seq`),
+    CONSTRAINT `fk_ai_session_event_session` FOREIGN KEY (`session_id`) REFERENCES `AI_SESSION` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='SpringAI（version>=2.1）内置的聊天会话事件表';
+
+CREATE TABLE `AI_SESSION_INDEX` (
+    `session_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+    `attr_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+    `attr_value` varchar(512) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+    PRIMARY KEY (`session_id`,`attr_name`),
+    KEY `idx_ai_session_index_name_value` (`attr_name`,`attr_value`),
+    CONSTRAINT `fk_ai_session_index_session` FOREIGN KEY (`session_id`) REFERENCES `AI_SESSION` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='SpringAI（version>=2.1）内置的聊天会话索引表';
 
 CREATE TABLE `user_ai_conversation` (
    `id` bigint NOT NULL AUTO_INCREMENT COMMENT '物理主键',
@@ -450,8 +488,7 @@ CREATE TABLE `user_ai_conversation` (
    `update_time` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
    PRIMARY KEY (`id`),
    KEY `uk_username_conversationId` (`username`,`conversation_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户对话AI的关联表'
-
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户对话AI的关联表';
 ```
 
 ### 4.2 MySQL添加初始数据

@@ -42,6 +42,10 @@ import org.springframework.ai.reader.markdown.config.MarkdownDocumentReaderConfi
 import org.springframework.ai.reader.pdf.PagePdfDocumentReader;
 import org.springframework.ai.reader.pdf.config.PdfDocumentReaderConfig;
 import org.springframework.ai.reader.tika.TikaDocumentReader;
+import org.springframework.ai.session.SessionService;
+import org.springframework.ai.session.advisor.SessionAdvisors;
+import org.springframework.ai.session.compaction.TurnCountTrigger;
+import org.springframework.ai.session.compaction.WindowCompactionStrategy;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.ai.tool.augment.AugmentedToolCallbackProvider;
@@ -71,6 +75,8 @@ public class AiTest {
     private OpenAiAudioSpeechModel openAiAudioSpeechModel;
     @Autowired
     private JdbcChatMemoryRepository jdbcChatMemoryRepository;
+    @Autowired
+    private SessionService sessionService;
     @Autowired
     private VectorStore vectorStore;
 
@@ -400,6 +406,28 @@ public class AiTest {
                     .call()
                     .content();
             log.info("result: {}", result);
+        }
+    }
+
+    @Nested
+    class SessionApiTest{
+        @Test
+        void sessionApi(){
+            List<Advisor> sessionAdvisors = SessionAdvisors.builder(sessionService)
+                    .compaction(new TurnCountTrigger(10), WindowCompactionStrategy.builder().lastTurns(5).build())
+                    .build();
+
+            String content = ChatClient.builder(openAiChatModel)
+                    .defaultAdvisors(sessionAdvisors)
+                    .build()
+                    .prompt()
+                    .advisors(SessionAdvisors.session("1759996851659"))
+                    .user("你好，你是谁？")
+//                    .user("假设你叫叮当")
+                    .call()
+                    .content();
+
+            System.out.println(">>>>>>" + content);
         }
     }
 

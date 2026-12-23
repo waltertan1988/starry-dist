@@ -88,10 +88,10 @@
 			<optional>true</optional>
 		</dependency>
 
-		<!-- jdbc聊天记忆 -->
+		<!-- jdbc会话记忆 -->
 		<dependency>
 			<groupId>org.springframework.ai</groupId>
-			<artifactId>spring-ai-starter-model-chat-memory-repository-jdbc</artifactId>
+			<artifactId>spring-ai-starter-model-session-jdbc</artifactId>
 			<optional>true</optional>
 		</dependency>
 		<dependency>
