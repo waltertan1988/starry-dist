@@ -32,7 +32,7 @@ spring:
     session:
       repository:
         jdbc:
-          initialize-schema: always
+          initialize-schema: never
 #    vectorstore:
 #      milvus:
 #        auto-id: true

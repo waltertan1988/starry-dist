@@ -3,7 +3,7 @@
 
 ## 1. 中间件说明
 ### 1.1 必须中间件
-* JDK-21或以上版本（推荐25）, SpringBoot-4.2.x, SpringAI-2.1.x
+* JDK-21或以上版本（推荐25+）, SpringBoot-4.2.x, SpringAI-2.1.x
 * MySql-8.0.45
 * Redis-8.2.7 (含redis-server、redis-sentinel)
 * ElasticStack(v9.2.8，主要是ElasticSearch（安装IK分词器插件）、Kibana)
@@ -442,7 +442,7 @@ CREATE TABLE `SPRING_AI_CHAT_MEMORY` (
    INDEX `SPRING_AI_CHAT_MEMORY_CONVERSATION_ID_SEQUENCE_ID_IDX` (`conversation_id`, `sequence_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='SpringAI（version<=2.0）内置的LLM聊天记忆表';
 
-# AI_SESSION、AI_SESSION_EVENT、AI_SESSION_INDEX的建表语句，参考SpringAI内置的脚本：schema-mysql.sql
+# AI_SESSION、AI_SESSION_EVENT、AI_SESSION_INDEX的建表语句，参考SpringAI（version>=2.1）内置的脚本：schema-mysql.sql
 CREATE TABLE `AI_SESSION` (
     `id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
     `created_at` datetime(6) NOT NULL,
