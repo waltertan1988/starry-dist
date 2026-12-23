@@ -1,1 +1,2 @@
 com.walter.starry.security.autoconfigure.StarrySecurityAutoConfiguration
+com.walter.starry.security.autoconfigure.StarryRedissonAutoConfiguration
