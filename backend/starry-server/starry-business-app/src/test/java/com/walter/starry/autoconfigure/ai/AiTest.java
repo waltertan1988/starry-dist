@@ -26,6 +26,7 @@ import org.springframework.ai.chat.client.advisor.api.Advisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.chat.memory.repository.jdbc.JdbcChatMemoryRepository;
+import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
@@ -42,8 +43,9 @@ import org.springframework.ai.reader.markdown.config.MarkdownDocumentReaderConfi
 import org.springframework.ai.reader.pdf.PagePdfDocumentReader;
 import org.springframework.ai.reader.pdf.config.PdfDocumentReaderConfig;
 import org.springframework.ai.reader.tika.TikaDocumentReader;
-import org.springframework.ai.session.SessionService;
+import org.springframework.ai.session.*;
 import org.springframework.ai.session.advisor.SessionAdvisors;
+import org.springframework.ai.session.advisor.SessionMemoryAdvisor;
 import org.springframework.ai.session.compaction.TurnCountTrigger;
 import org.springframework.ai.session.compaction.WindowCompactionStrategy;
 import org.springframework.ai.tool.ToolCallback;
@@ -411,23 +413,56 @@ public class AiTest {
 
     @Nested
     class SessionApiTest{
+
+        private final String username = "admin";
+
+        private final String sessionId = "1759996851659";
+
         @Test
-        void sessionApi(){
+        void chatWithSession(){
             List<Advisor> sessionAdvisors = SessionAdvisors.builder(sessionService)
                     .compaction(new TurnCountTrigger(10), WindowCompactionStrategy.builder().lastTurns(5).build())
                     .build();
 
             String content = ChatClient.builder(openAiChatModel)
-                    .defaultAdvisors(sessionAdvisors)
+                    .defaultAdvisors(s -> s.advisors(sessionAdvisors)
+                            .param(SessionMemoryAdvisor.SESSION_METADATA_CONTEXT_KEY,
+                                    Map.of(SessionAttributes.PRINCIPAL_NAME, username)))
                     .build()
                     .prompt()
-                    .advisors(SessionAdvisors.session("1759996851659"))
+                    .advisors(SessionAdvisors.session(sessionId))
                     .user("你好，你是谁？")
 //                    .user("假设你叫叮当")
                     .call()
                     .content();
 
             System.out.println(">>>>>>" + content);
+        }
+
+        @Test
+        void findSessionByMetadata(){
+            List<Session> sessions = sessionService.findByMetadata(SessionAttributes.PRINCIPAL_NAME, username);
+            for (Session session : sessions) {
+                System.out.printf(">>>>>> sessionId: %s, metadata: %s%n", session.id(), JsonUtil.toJson(session.metadata()));
+            }
+        }
+
+        @Test
+        void getActiveMessages(){
+            List<Message> history = sessionService.getActiveMessages(sessionId);
+            System.out.printf(">>>>>> history: %s%n", JsonUtil.toJson(history));
+        }
+
+        @Test
+        void getSessionEvents(){
+            List<SessionEvent> log = sessionService.getEvents(sessionId, EventFilter.all());
+            System.out.printf(">>>>>> log: %s%n", JsonUtil.toJson(log));
+        }
+
+        @Test
+        void deleteSession(){
+            Session session = sessionService.findById(sessionId);
+            Optional.ofNullable(session).ifPresent(sess -> sessionService.delete(sess.id()));
         }
     }
 
