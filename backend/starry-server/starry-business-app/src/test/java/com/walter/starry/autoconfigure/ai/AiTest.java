@@ -421,20 +421,26 @@ public class AiTest {
         @Test
         void chatWithSession(){
             List<Advisor> sessionAdvisors = SessionAdvisors.builder(sessionService)
-                    .compaction(new TurnCountTrigger(10), WindowCompactionStrategy.builder().lastTurns(5).build())
+                    .sessionIdInToolContext(true)
+                    .asyncCompaction(false)
+                    .compaction(new TurnCountTrigger(5), WindowCompactionStrategy.builder().lastTurns(3).build())
+                    .memory(m -> m.eventFilter(EventFilter.lastN(10)))
+                    .asyncCompaction(false)
+                    .sessionIdInToolContext(true)
                     .build();
 
             String content = ChatClient.builder(openAiChatModel)
-                    .defaultAdvisors(s -> s.advisors(sessionAdvisors)
-                            .param(SessionMemoryAdvisor.SESSION_METADATA_CONTEXT_KEY,
-                                    Map.of(SessionAttributes.PRINCIPAL_NAME, username)))
-                    .build()
-                    .prompt()
-                    .advisors(SessionAdvisors.session(sessionId))
-                    .user("你好，你是谁？")
-//                    .user("假设你叫叮当")
-                    .call()
-                    .content();
+                .defaultAdvisors(s -> s
+                    .advisors(sessionAdvisors)
+                    .param(SessionMemoryAdvisor.SESSION_METADATA_CONTEXT_KEY, Map.of(SessionAttributes.PRINCIPAL_NAME, username))
+                )
+                .build()
+                .prompt()
+                .advisors(SessionAdvisors.session(sessionId))
+                .user("你好，你是谁？")
+//                .user("假设你叫叮当")
+                .call()
+                .content();
 
             System.out.println(">>>>>>" + content);
         }
