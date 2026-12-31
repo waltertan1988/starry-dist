@@ -2,23 +2,31 @@ spring:
   ai:
     mcp:
       server:
-#        annotation-scanner:
-#          enabled: true
+        annotation-scanner:
+          enabled: true
         name: starry-mcp-server
         version: 1.0.0
-#        type: SYNC
-        instructions: "This server provides weather information tools and resources"
+        type: SYNC
+        instructions: "这是一个提供starry系统信息、天气信息等工具和资源的服务"
 #        capabilities:
 #          tool: true
 #          resource: true
 #          prompt: true
 #          completion: true
         protocol: streamable
-#        request-timeout: 20s
+        request-timeout: 20s
         stdio: false
+#        modern:
+#          mcp-endpoint: /mcp
+#          list-ttl: 0
+#          discover-ttl: 0
+#          max-request-size: 16MB
+#          subscriptions: true
+#          resource-subscribe: false
+#          keep-alive-interval: 30s
         streamable-http:
           keep-alive-interval: 30m
-#          mcp-endpoint: /mcp
+          mcp-endpoint: /mcp
 #        resource-change-notification: true
 #        tool-change-notification: true
 #        prompt-change-notification: true

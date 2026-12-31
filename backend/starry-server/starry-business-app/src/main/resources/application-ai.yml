@@ -1,10 +1,5 @@
 spring:
   ai:
-    chat:
-      memory:
-        repository:
-          jdbc:
-            initialize-schema: never
     openai:
       api-key: "XXX"
       base-url: "https://api.siliconflow.cn/v1"
@@ -27,8 +22,14 @@ spring:
           connections:
             starry:
               url: http://127.0.0.1:8090
+#              protocol: MODERN
+#              listen: false
+#              client-scope: PER_REQUEST
         # 启动应用时，不要执行mcp客户端的初始化，防止mcp服务不可用时导致本应用无法启动
         initialized: false
+        request-timeout: 20s
+#        modern:
+#          unreachable-cool-down: 30s
     session:
       repository:
         jdbc:
